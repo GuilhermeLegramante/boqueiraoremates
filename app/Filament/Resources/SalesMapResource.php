@@ -68,7 +68,7 @@ class SalesMapResource extends Resource
             ])
              ->defaultSort('event.start_date', 'desc')
             ->filters([
-                Filter::make('start_date')
+                Filter::make('event.start_date')
                     ->label('Data de Início')
                     ->form([
                         Forms\Components\DatePicker::make('from')->label('De'),
