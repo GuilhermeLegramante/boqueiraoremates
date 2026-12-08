@@ -68,23 +68,23 @@ class SalesMapResource extends Resource
             ])
              ->defaultSort('event.start_date', 'desc')
             ->filters([
-                Filter::make('event.start_date')
-                    ->label('Data de Início')
-                    ->form([
-                        Forms\Components\DatePicker::make('from')->label('De'),
-                        Forms\Components\DatePicker::make('until')->label('Até'),
-                    ])
-                    ->query(function ($query, array $data) {
-                        return $query
-                            ->when(
-                                $data['from'],
-                                fn($q, $date) => $q->whereDate('event.start_date', '>=', $date),
-                            )
-                            ->when(
-                                $data['until'],
-                                fn($q, $date) => $q->whereDate('event.start_date', '<=', $date),
-                            );
-                    }),
+                // Filter::make('start_date')
+                //     ->label('Data de Início')
+                //     ->form([
+                //         Forms\Components\DatePicker::make('from')->label('De'),
+                //         Forms\Components\DatePicker::make('until')->label('Até'),
+                //     ])
+                //     ->query(function ($query, array $data) {
+                //         return $query
+                //             ->when(
+                //                 $data['from'],
+                //                 fn($q, $date) => $q->whereDate('event.start_date', '>=', $date),
+                //             )
+                //             ->when(
+                //                 $data['until'],
+                //                 fn($q, $date) => $q->whereDate('event.start_date', '<=', $date),
+                //             );
+                //     }),
             ])
             ->actions([
                 ActionGroup::make([
