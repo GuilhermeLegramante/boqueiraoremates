@@ -233,8 +233,8 @@
     <div class="promissory-signatures no-break">
         <div class="promissory-signature-box">
             <div class="signature-line"></div>
-            <div class="signature-name">{{ $buyer->name }}</div>
-            <div style="font-size: 8px; text-transform: uppercase;">CPF/CNPJ: {{ $buyer->cpf_cnpj }}</div>
+            <div class="signature-name">{{ $payer->name }}</div>
+            <div style="font-size: 8px; text-transform: uppercase;">CPF/CNPJ: {{ $payer->cpf_cnpj }}</div>
         </div>
 
         <div class="promissory-signature-box" style="margin-top: 15px;">
