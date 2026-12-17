@@ -163,205 +163,323 @@ trait WithParcels
         $this->adjustMonths();
     }
 
+    // public function resolveParcels(): void
+    // {
+    //     // Obtém todos os dados preenchidos no formulário
+    //     $data = $this->form->getState();
+
+    //     // Converte a data do primeiro vencimento (YYYY-MM-DD) em ano, mês e dia
+    //     [$year, $month, $day] = array_map(
+    //         'intval',
+    //         explode('-', $data['first_due_date'])
+    //     );
+
+    //     // Busca a forma de pagamento selecionada
+    //     // Ex.: "2+48", "0+20", "20", "2+2+2+2"
+    //     $paymentWay = PaymentWay::find($data['payment_way_id']);
+
+    //     // Divide a forma de pagamento em grupos
+    //     // Ex.: "2+48" => [2,48]
+    //     // Ex.: "0+20" => [0,20]
+    //     // Ex.: "2+2+2" => [2,2,2]
+    //     $groups = array_map('intval', explode('+', $paymentWay->name));
+
+    //     // Remove grupos iguais a zero
+    //     // Isso faz com que "0+20" vire simplesmente [20]
+    //     $groups = array_values(array_filter(
+    //         $groups,
+    //         fn($value) => $value > 0
+    //     ));
+
+    //     // Se por algum motivo não existir nenhum grupo, apenas encerra
+    //     if (empty($groups)) {
+    //         return;
+    //     }
+
+    //     // Valor individual de cada parcela
+    //     $parcelValue = (float) ($data['parcel_value'] ?? 0);
+
+    //     // Soma todas as parcelas da forma de pagamento
+    //     // Ex.: [2,48] = 50 parcelas
+    //     $totalParcels = array_sum($groups);
+
+    //     // Limpa todas as listas antes de recalcular
+    //     $this->parcels = [];
+    //     $this->values = [];
+    //     $this->parcelsDates = [];
+    //     $this->sum = 0;
+
+    //     // Número da próxima parcela que será criada
+    //     $currentParcel = 1;
+
+    //     // Índice do último grupo
+    //     $lastIndex = count($groups) - 1;
+
+    //     // Percorre cada grupo da forma de pagamento
+    //     foreach ($groups as $index => $groupSize) {
+
+    //         // Verifica se estamos processando o último grupo
+    //         $isLastGroup = ($index === $lastIndex);
+
+    //         // Obtém o grupo anterior (caso exista)
+    //         $previousGroup = $groups[$index - 1] ?? null;
+
+    //         /**
+    //          * Decide se este grupo será expandido.
+    //          *
+    //          * Expandir significa criar uma linha para cada parcela.
+    //          *
+    //          * Exemplo:
+    //          * 20
+    //          *   1/20
+    //          *   2/20
+    //          *   ...
+    //          *   20/20
+    //          *
+    //          * Agrupar significa criar apenas uma linha.
+    //          *
+    //          * Exemplo:
+    //          * 2 parcelas
+    //          *   1-2/50
+    //          */
+    //         $expandGroup = false;
+
+    //         // Caso exista apenas um grupo
+    //         //
+    //         // Exemplo:
+    //         // 20
+    //         // 60
+    //         //
+    //         // Sempre expandimos todas as parcelas.
+    //         if (count($groups) === 1) {
+
+    //             $expandGroup = true;
+    //         }
+
+    //         // Caso seja o último grupo E seja maior que o grupo anterior.
+    //         //
+    //         // Exemplos:
+    //         // 2+48
+    //         // 5+10
+    //         // 1+59
+    //         //
+    //         // Nesse cenário entendemos que o último grupo representa
+    //         // as parcelas mensais do financiamento.
+    //         elseif (
+    //             $isLastGroup &&
+    //             $previousGroup !== null &&
+    //             $groupSize > $previousGroup
+    //         ) {
+
+    //             $expandGroup = true;
+    //         }
+
+    //         /**
+    //          * ===========================================================
+    //          * EXPANDE O GRUPO
+    //          * ===========================================================
+    //          *
+    //          * Cria uma linha para cada parcela.
+    //          */
+    //         if ($expandGroup) {
+
+    //             for ($i = 0; $i < $groupSize; $i++) {
+
+    //                 // Ex.: 3/50
+    //                 $ord = "{$currentParcel}/{$totalParcels}";
+
+    //                 // Apenas a primeira parcela recebe "(Ent.)"
+    //                 if ($currentParcel === 1) {
+    //                     $ord .= " (Ent.)";
+    //                 }
+
+    //                 $this->pushParcel(
+    //                     $ord,
+    //                     $year,
+    //                     $month,
+    //                     $day,
+    //                     $parcelValue
+    //                 );
+
+    //                 $currentParcel++;
+    //             }
+
+    //             // Como este grupo já foi tratado,
+    //             // passamos para o próximo.
+    //             continue;
+    //         }
+
+    //         /**
+    //          * ===========================================================
+    //          * AGRUPA O GRUPO
+    //          * ===========================================================
+    //          */
+
+    //         // Caso o grupo possua apenas uma parcela
+    //         if ($groupSize === 1) {
+
+    //             // Ex.: 1/60
+    //             $ord = "{$currentParcel}/{$totalParcels}";
+
+    //             if ($currentParcel === 1) {
+    //                 $ord .= " (Ent.)";
+    //             }
+
+    //             $value = $parcelValue;
+    //         }
+
+    //         // Grupo com mais de uma parcela
+    //         else {
+
+    //             // Ex.: 3-4/50
+    //             $start = $currentParcel;
+    //             $end = $currentParcel + $groupSize - 1;
+
+    //             $ord = "{$start}-{$end}/{$totalParcels}";
+
+    //             if ($start === 1) {
+    //                 $ord .= " (Ent.)";
+    //             }
+
+    //             // Soma o valor das parcelas agrupadas
+    //             $value = $parcelValue * $groupSize;
+    //         }
+
+    //         // Adiciona apenas uma linha representando o grupo
+    //         $this->pushParcel(
+    //             $ord,
+    //             $year,
+    //             $month,
+    //             $day,
+    //             $value
+    //         );
+
+    //         // Avança o contador das parcelas
+    //         $currentParcel += $groupSize;
+    //     }
+
+    //     // Recalcula os meses de vencimento das parcelas
+    //     $this->adjustMonths();
+
+    //     // Exibe a tabela de parcelas
+    //     $this->showParcels = true;
+    // }
+
     public function resolveParcels(): void
     {
-        // Obtém todos os dados preenchidos no formulário
         $data = $this->form->getState();
 
-        // Converte a data do primeiro vencimento (YYYY-MM-DD) em ano, mês e dia
         [$year, $month, $day] = array_map(
             'intval',
             explode('-', $data['first_due_date'])
         );
 
-        // Busca a forma de pagamento selecionada
-        // Ex.: "2+48", "0+20", "20", "2+2+2+2"
         $paymentWay = PaymentWay::find($data['payment_way_id']);
+        if (!$paymentWay) {
+            return;
+        }
 
-        // Divide a forma de pagamento em grupos
-        // Ex.: "2+48" => [2,48]
-        // Ex.: "0+20" => [0,20]
-        // Ex.: "2+2+2" => [2,2,2]
-        $groups = array_map('intval', explode('+', $paymentWay->name));
-
-        // Remove grupos iguais a zero
-        // Isso faz com que "0+20" vire simplesmente [20]
         $groups = array_values(array_filter(
-            $groups,
+            array_map('intval', explode('+', $paymentWay->name)),
             fn($value) => $value > 0
         ));
 
-        // Se por algum motivo não existir nenhum grupo, apenas encerra
         if (empty($groups)) {
             return;
         }
 
-        // Valor individual de cada parcela
         $parcelValue = (float) ($data['parcel_value'] ?? 0);
+        $hasCustomEntry = array_key_exists('first_parcel_value', $data)
+            && $data['first_parcel_value'] !== null
+            && $data['first_parcel_value'] !== '';
 
-        // Soma todas as parcelas da forma de pagamento
-        // Ex.: [2,48] = 50 parcelas
+        $firstParcelValue = $hasCustomEntry
+            ? (float) $data['first_parcel_value']
+            : $parcelValue;
+
         $totalParcels = array_sum($groups);
 
-        // Limpa todas as listas antes de recalcular
         $this->parcels = [];
         $this->values = [];
         $this->parcelsDates = [];
         $this->sum = 0;
 
-        // Número da próxima parcela que será criada
         $currentParcel = 1;
-
-        // Índice do último grupo
         $lastIndex = count($groups) - 1;
 
-        // Percorre cada grupo da forma de pagamento
         foreach ($groups as $index => $groupSize) {
-
-            // Verifica se estamos processando o último grupo
             $isLastGroup = ($index === $lastIndex);
-
-            // Obtém o grupo anterior (caso exista)
             $previousGroup = $groups[$index - 1] ?? null;
+            $isEntryGroup = ($index === 0 && $hasCustomEntry);
 
-            /**
-             * Decide se este grupo será expandido.
-             *
-             * Expandir significa criar uma linha para cada parcela.
-             *
-             * Exemplo:
-             * 20
-             *   1/20
-             *   2/20
-             *   ...
-             *   20/20
-             *
-             * Agrupar significa criar apenas uma linha.
-             *
-             * Exemplo:
-             * 2 parcelas
-             *   1-2/50
-             */
             $expandGroup = false;
-
-            // Caso exista apenas um grupo
-            //
-            // Exemplo:
-            // 20
-            // 60
-            //
-            // Sempre expandimos todas as parcelas.
             if (count($groups) === 1) {
-
+                $expandGroup = true;
+            } elseif ($isLastGroup && $previousGroup !== null && $groupSize > $previousGroup) {
                 $expandGroup = true;
             }
 
-            // Caso seja o último grupo E seja maior que o grupo anterior.
-            //
-            // Exemplos:
-            // 2+48
-            // 5+10
-            // 1+59
-            //
-            // Nesse cenário entendemos que o último grupo representa
-            // as parcelas mensais do financiamento.
-            elseif (
-                $isLastGroup &&
-                $previousGroup !== null &&
-                $groupSize > $previousGroup
-            ) {
-
-                $expandGroup = true;
-            }
-
-            /**
-             * ===========================================================
-             * EXPANDE O GRUPO
-             * ===========================================================
-             *
-             * Cria uma linha para cada parcela.
-             */
             if ($expandGroup) {
-
                 for ($i = 0; $i < $groupSize; $i++) {
-
-                    // Ex.: 3/50
                     $ord = "{$currentParcel}/{$totalParcels}";
-
-                    // Apenas a primeira parcela recebe "(Ent.)"
                     if ($currentParcel === 1) {
                         $ord .= " (Ent.)";
                     }
 
-                    $this->pushParcel(
-                        $ord,
-                        $year,
-                        $month,
-                        $day,
-                        $parcelValue
-                    );
+                    $value = ($currentParcel === 1 && $hasCustomEntry)
+                        ? $firstParcelValue
+                        : $parcelValue;
 
+                    $this->pushParcel($ord, $year, $month, $day, round($value, 2));
                     $currentParcel++;
                 }
-
-                // Como este grupo já foi tratado,
-                // passamos para o próximo.
                 continue;
             }
 
-            /**
-             * ===========================================================
-             * AGRUPA O GRUPO
-             * ===========================================================
-             */
-
-            // Caso o grupo possua apenas uma parcela
             if ($groupSize === 1) {
-
-                // Ex.: 1/60
                 $ord = "{$currentParcel}/{$totalParcels}";
-
                 if ($currentParcel === 1) {
                     $ord .= " (Ent.)";
                 }
 
-                $value = $parcelValue;
-            }
-
-            // Grupo com mais de uma parcela
-            else {
-
-                // Ex.: 3-4/50
+                $value = ($currentParcel === 1 && $hasCustomEntry)
+                    ? $firstParcelValue
+                    : $parcelValue;
+            } else {
                 $start = $currentParcel;
                 $end = $currentParcel + $groupSize - 1;
-
                 $ord = "{$start}-{$end}/{$totalParcels}";
 
                 if ($start === 1) {
                     $ord .= " (Ent.)";
                 }
 
-                // Soma o valor das parcelas agrupadas
-                $value = $parcelValue * $groupSize;
+                // Se for o primeiro grupo com entrada informada (ex: "2+8"), usa o valor da entrada;
+                // senão, multiplica o valor da parcela pelo tamanho do grupo.
+                $value = $isEntryGroup
+                    ? $firstParcelValue
+                    : ($parcelValue * $groupSize);
             }
 
-            // Adiciona apenas uma linha representando o grupo
-            $this->pushParcel(
-                $ord,
-                $year,
-                $month,
-                $day,
-                $value
-            );
-
-            // Avança o contador das parcelas
+            $this->pushParcel($ord, $year, $month, $day, round($value, 2));
             $currentParcel += $groupSize;
         }
 
-        // Recalcula os meses de vencimento das parcelas
-        $this->adjustMonths();
+        // Fecha diferença de centavos na última parcela para bater com o total líquido/bruto
+        $targetTotal = (float) (($data['net_value'] ?? 0) > 0 ? $data['net_value'] : ($data['gross_value'] ?? 0));
+        if ($targetTotal > 0 && count($this->values) > 0) {
+            $lastKey = count($this->values) - 1;
+            $sumWithoutLast = 0;
+            for ($i = 0; $i < $lastKey; $i++) {
+                $sumWithoutLast += (float) $this->values[$i];
+            }
+            $adjustedLast = round($targetTotal - $sumWithoutLast, 2);
+            $this->values[$lastKey] = $adjustedLast;
+            $this->parcels[$lastKey]['value'] = $adjustedLast;
+            $this->sum = round($sumWithoutLast + $adjustedLast, 2);
+        }
 
-        // Exibe a tabela de parcelas
+        $this->adjustMonths();
         $this->showParcels = true;
     }
 
