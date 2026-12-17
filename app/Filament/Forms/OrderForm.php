@@ -250,12 +250,41 @@ class OrderForm
                         // $grossValue = floatval($get('parcel_value')) * floatval($get('multiplier'));
                         // $set('gross_value', $grossValue);
                     }),
+                    
                 TextInput::make('first_parcel_value')
-                    // ->disabledOn('edit')
                     ->prefix('R$')
                     ->numeric()
+                    ->live()
+                    ->debounce(600)
                     ->columnSpan(2)
-                    ->label('Valor da Entrada'),
+                    ->label('Valor da Entrada')
+                    ->afterStateUpdated(function (Get $get, Set $set, $state) {
+                        $entryValue = floatval($state);
+                        // Usa net_value se estiver preenchido e > 0; senão usa gross_value
+                        $totalValue = floatval($get('net_value')) > 0
+                            ? floatval($get('net_value'))
+                            : floatval($get('gross_value'));
+
+                        $paymentWay = \App\Models\PaymentWay::find($get('payment_way_id'));
+                        if (!$paymentWay || $totalValue <= 0) {
+                            return;
+                        }
+
+                        // Separa a forma de pagamento (ex: "1+10" -> ['1', '10'])
+                        $values = explode('+', $paymentWay->name);
+                        $remainingParcels = 0;
+
+                        // Soma apenas as parcelas após a entrada (índice 1 em diante)
+                        for ($i = 1; $i < count($values); $i++) {
+                            $remainingParcels += intval($values[$i]);
+                        }
+
+                        if ($remainingParcels > 0) {
+                            $remainingAmount = max(0, $totalValue - $entryValue);
+                            $newParcelValue = $remainingAmount / $remainingParcels;
+                            $set('parcel_value', number_format($newParcelValue, 2, '.', ''));
+                        }
+                    }),
 
                 // TextInput::make('due_day')
                 //     ->label('Dia do Venc.')
