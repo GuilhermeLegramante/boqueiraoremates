@@ -59,7 +59,6 @@ class Order extends Model
         'output_contracts',
         'output_promissory',
         'output_register_copy',
-        'output_first_parcel_comission',
         'output_sending_documentation_date',
         'output_seller_sending_documentation_way',
         'output_documentation_note',

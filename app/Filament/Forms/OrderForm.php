@@ -250,7 +250,7 @@ class OrderForm
                         // $grossValue = floatval($get('parcel_value')) * floatval($get('multiplier'));
                         // $set('gross_value', $grossValue);
                     }),
-                    
+
                 TextInput::make('first_parcel_value')
                     ->prefix('R$')
                     ->numeric()
@@ -465,7 +465,8 @@ class OrderForm
                     ->label('NP da Comissão'),
                 Checkbox::make('entry_register_copy')
                     ->label('Cópia do Regulamento'),
-                Radio::make('entry_first_parcel_business')
+
+                Select::make('entry_first_parcel_business')
                     ->label('Parcela 01 do Negócio')
                     ->columnSpan(2)
                     ->options([
@@ -477,7 +478,8 @@ class OrderForm
                         'cheque' => 'Cheque',
                         'cartao' => 'Cartão',
                     ]),
-                Radio::make('entry_first_parcel_comission')
+
+                Select::make('entry_first_parcel_comission')
                     ->label('Parcela 01 da Comissão')
                     ->columnSpan(2)
                     ->options([
@@ -489,6 +491,7 @@ class OrderForm
                         'cheque' => 'Cheque',
                         'cartao' => 'Cartão',
                     ]),
+
                 DatePicker::make('entry_buyer_sending_documentation_date')
                     ->label('Data de envio da Documentação'),
                 Select::make('entry_sending_docs_method_id')
@@ -532,7 +535,8 @@ class OrderForm
                 DatePicker::make('output_first_parcel_date')
                     ->columnSpan(2)
                     ->label('Data da Parcela 01'),
-                Radio::make('output_first_parcel_comission')
+                
+                Select::make('output_first_parcel_comission')
                     ->label('Parcela 01 do Negócio')
                     ->columnSpan(2)
                     ->options([
@@ -545,6 +549,7 @@ class OrderForm
                         'CARTÃO' => 'Cartão',
                         'MAPA DO REMATE' => 'Mapa do Remate',
                     ]),
+                    
                 DatePicker::make('output_sending_documentation_date')
                     ->columnSpan(3)
                     ->label('Data de envio do processo físico'),
