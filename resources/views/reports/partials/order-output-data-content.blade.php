@@ -17,7 +17,12 @@
     <tbody>
         <tr>
             <td style="width: 10%;" class="table-0pky">
-                <strong>Contratos:</strong> {{ $order->output_contracts ? 'OK' : ' ' }}
+                <strong>Contratos:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->output_contracts ? 'OK' : ' ' }}
+                @endif
             </td>
             <td style="width: 10%;" class="table-0pky">
                 <strong>NP:</strong> {{ $order->output_promissory ? 'OK' : ' ' }}
@@ -43,11 +48,6 @@
                     {{ $order->outputSendingDocsMethod->name }}
                 @endisset
             </td>
-            {{-- <td colspan="2" class="table-0pky"><strong>Assinatura do Comprador:</strong>
-                @isset($order->output_contract_return_date)
-                    {{ date('d/m/Y', strtotime($order->output_contract_return_date)) }}
-                @endisset
-            </td> --}}
         </tr>
         <tr>
             <td style="width: 20%;" class="table-0pky">
