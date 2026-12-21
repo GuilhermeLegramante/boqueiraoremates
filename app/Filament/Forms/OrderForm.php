@@ -575,7 +575,7 @@ class OrderForm
 
                 Toggle::make('without_contract')
                     ->label('Contrato Dispensado')
-                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a OS como "contrato dispensado" e oculta 1ª e 2ª via.')
+                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a Fatura de Venda/OS como "contrato dispensado" e oculta 1ª e 2ª via.')
                     ->inline(false)
                     ->columnSpan(6),
 
