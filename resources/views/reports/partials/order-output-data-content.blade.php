@@ -17,7 +17,7 @@
     <tbody>
         <tr>
             <td style="width: 10%;" class="table-0pky">
-                <strong>Contratos: {{ $order->without_contract }}</strong>
+                <strong>Contratos:</strong>
                 @if ($order->without_contract)
                     DISPENSADO
                 @else
