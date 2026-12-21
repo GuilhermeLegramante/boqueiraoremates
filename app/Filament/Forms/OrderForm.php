@@ -564,7 +564,7 @@ class OrderForm
                     ->columnSpan(3)
                     ->inline(false)
                     ->label('Liberado para embarque'),
-                    
+
                 DatePicker::make('able_to_loading_date')
                     ->columnSpan(3)
                     ->label('Data da liberação para embarque'),
@@ -574,8 +574,8 @@ class OrderForm
                     ->label('Observação'),
 
                 Toggle::make('without_contract')
-                    ->label('Sem contrato (ocultar vias)')
-                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a OS como "sem contrato" e oculta 1ª e 2ª via.')
+                    ->label('Contrato Dispensado')
+                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a OS como "contrato dispensado" e oculta 1ª e 2ª via.')
                     ->inline(false)
                     ->columnSpan(6),
 
