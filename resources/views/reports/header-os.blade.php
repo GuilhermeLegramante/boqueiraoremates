@@ -6,7 +6,7 @@
                     <td style="height: 100px; vertical-align: middle; width: 10%;">
                         <img src="{{ asset('img/logo.png') }}" style="width: 60px; height: 60px;">
                     </td>
-                    <td style="height: 64px; width: 50%;">
+                    <td style="height: 64px; width: 50%; vertical-align: top;">
                         <table>
                             <tbody>
                                 <tr>
@@ -32,6 +32,17 @@
                                     <td style="font-size: 8px;">
                                         <span style="font-weight: bold;"></span> www.boqueiraoremates.com.br
                                     </td>
+                                </tr>
+                                @if ($order->without_contract)
+                                    <tr>
+                                        <td colspan="3" style="padding-top: 4px;">
+                                            <span
+                                                style="display: inline-block; font-size: 9px; font-weight: bold; text-transform: uppercase; color: #7c2d12; background-color: #fef3c7; border: 1px solid #d97706; padding: 2px 6px;">
+                                                Contrato Dispensado
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </td>
@@ -49,13 +60,6 @@
                                         <span style="font-weight: bold;"></span> contato@boqueiraoremates.com.br
                                     </td>
                                 </tr>
-                                {{-- <tr>
-                                    <td
-                                        style="font-size: 8px; height: 10px; text-align: right; vertical-align: bottom;">
-                                        <span style="font-weight: bold;">Impresso em:</span>
-                                        {{ date('d/m/Y \à\s H:i:s') }}
-                                    </td>
-                                </tr> --}}
                                 <tr>
                                     <td
                                         style="font-size: 8px; height: 10px; text-align: right; vertical-align: bottom;">
