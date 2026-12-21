@@ -535,7 +535,7 @@ class OrderForm
                 DatePicker::make('output_first_parcel_date')
                     ->columnSpan(2)
                     ->label('Data da Parcela 01'),
-                
+
                 Select::make('output_first_parcel_comission')
                     ->label('Parcela 01 do Negócio')
                     ->columnSpan(2)
@@ -549,7 +549,7 @@ class OrderForm
                         'CARTÃO' => 'Cartão',
                         'MAPA DO REMATE' => 'Mapa do Remate',
                     ]),
-                    
+
                 DatePicker::make('output_sending_documentation_date')
                     ->columnSpan(3)
                     ->label('Data de envio do processo físico'),
@@ -564,12 +564,21 @@ class OrderForm
                     ->columnSpan(3)
                     ->inline(false)
                     ->label('Liberado para embarque'),
+                    
                 DatePicker::make('able_to_loading_date')
                     ->columnSpan(3)
                     ->label('Data da liberação para embarque'),
+
                 Textarea::make('output_documentation_note')
                     ->columnSpanFull()
                     ->label('Observação'),
+
+                Toggle::make('without_contract')
+                    ->label('Sem contrato (ocultar vias)')
+                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a OS como "sem contrato" e oculta 1ª e 2ª via.')
+                    ->inline(false)
+                    ->columnSpan(6),
+
                 Textarea::make('contract_note')
                     ->label('Observação p/ Contrato')
                     ->hint('Essa observação será exibida no contrato.')

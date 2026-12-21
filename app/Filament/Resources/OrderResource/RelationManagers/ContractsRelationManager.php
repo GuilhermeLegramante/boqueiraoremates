@@ -75,12 +75,14 @@ class ContractsRelationManager extends RelationManager
                     Tables\Actions\Action::make('preview_via1')
                         ->label('1ª Via Contrato')
                         ->icon('heroicon-o-eye')
+                        ->visible(fn(): bool => ! (bool) $this->getOwnerRecord()->without_contract)
                         ->url(fn(): string => route('order-preview-pdf', ['order' => $this->getOwnerRecord()->id, 'via' => 1]))
                         ->openUrlInNewTab(),
 
                     Tables\Actions\Action::make('preview_via2')
                         ->label('2ª Via Contrato')
                         ->icon('heroicon-o-eye')
+                        ->visible(fn(): bool => ! (bool) $this->getOwnerRecord()->without_contract)
                         ->url(fn(): string => route('order-preview-pdf', ['order' => $this->getOwnerRecord()->id, 'via' => 2]))
                         ->openUrlInNewTab(),
 
@@ -170,6 +172,7 @@ class ContractsRelationManager extends RelationManager
                         ->label('1ª Via')
                         ->icon('heroicon-o-document-text')
                         ->color('info')
+                        ->visible(fn(Contract $record): bool => ! (bool) ($record->order?->without_contract ?? $record->snapshot['order']['without_contract'] ?? false))
                         ->url(fn(Contract $record): string => route('contract-pdf', ['contract' => $record->id, 'via' => 1]))
                         ->openUrlInNewTab(),
 
@@ -177,6 +180,7 @@ class ContractsRelationManager extends RelationManager
                         ->label('2ª Via')
                         ->icon('heroicon-o-document-duplicate')
                         ->color('gray')
+                        ->visible(fn(Contract $record): bool => ! (bool) ($record->order?->without_contract ?? $record->snapshot['order']['without_contract'] ?? false))
                         ->url(fn(Contract $record): string => route('contract-pdf', ['contract' => $record->id, 'via' => 2]))
                         ->openUrlInNewTab(),
 
@@ -223,11 +227,16 @@ class ContractsRelationManager extends RelationManager
 
     private function getAvailableDocumentOptions($order): array
     {
-        $options = [
-            'via1' => '1ª Via do Contrato',
-            'via2' => '2ª Via do Contrato',
-            'promissory' => 'NP (Única)',
-        ];
+        $withoutContract = (bool) ($order?->without_contract ?? false);
+
+        $options = [];
+
+        if (! $withoutContract) {
+            $options['via1'] = '1ª Via do Contrato';
+            $options['via2'] = '2ª Via do Contrato';
+        }
+
+        $options['promissory'] = 'NP (Única)';
 
         $hasSellerParcels = $order && method_exists($order, 'sellerParcels') ? $order->sellerParcels()->count() > 0 : false;
         $hasBuyerParcels = $order && method_exists($order, 'buyerParcels') ? $order->buyerParcels()->count() > 0 : false;
@@ -280,6 +289,7 @@ class ContractsRelationManager extends RelationManager
                 'sale_type_quantity' => $order->sale_type_quantity,
                 'total_installments' => $order->total_installments,
                 'contract_note' => $order->contract_note,
+                'without_contract' => (bool) $order->without_contract,
             ],
             'event' => $order->event ? [
                 'id' => $order->event->id,

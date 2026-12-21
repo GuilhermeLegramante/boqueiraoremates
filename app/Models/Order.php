@@ -74,6 +74,7 @@ class Order extends Model
         'sale_type_percentage',
         'sale_type_quantity',
         'contract_note',
+        'without_contract',
     ];
 
     protected $casts = [
@@ -94,6 +95,7 @@ class Order extends Model
         'output_register_copy' => 'boolean',
         'able_to_exam' => 'boolean',
         'able_to_loading' => 'boolean',
+        'without_contract' => 'boolean',
     ];
 
     public function event(): BelongsTo
