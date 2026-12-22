@@ -13,55 +13,58 @@ class MigrateOrderPaymentMethods extends Command
     public function handle(): int
     {
         $normalize = function (string $value): string {
-            $value = mb_strtolower(trim($value), 'UTF-8');
-            $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
-            $clean = $ascii !== false ? $ascii : $value;
+            $ascii = \Illuminate\Support\Str::ascii(mb_strtolower(trim($value), 'UTF-8'));
+            $collapsed = preg_replace('/\s+/', ' ', trim($ascii));
 
-            return preg_replace('/\s+/', ' ', mb_strtoupper(trim($clean), 'UTF-8'));
+            return mb_strtoupper($collapsed ?? '', 'UTF-8');
         };
 
-        // Chave normalizada (sem acento/minúscula) => nome de exibição desejado para criar se não existir
-        $map = [
-            'ticket' => 'BOLETO',
-            'boleto' => 'BOLETO',
-            'deposit' => 'DEPÓSITO',
-            'deposito' => 'DEPÓSITO',
-            'transfer' => 'TRANSFERÊNCIA',
-            'transferencia' => 'TRANSFERÊNCIA',
-            'pix' => 'PIX',
-            'dinheiro' => 'DINHEIRO',
-            'cheque' => 'CHEQUE',
-            'cartao' => 'CARTÃO',
+        // Chave normalizada (sem acento/minúscula) => nome canônico para criar/buscar em payment_methods
+        $aliases = [
+            'ticket'         => 'BOLETO',
+            'boleto'         => 'BOLETO',
+            'deposit'        => 'DEPÓSITO',
+            'deposito'       => 'DEPÓSITO',
+            'transfer'       => 'TRANSFERÊNCIA',
+            'transferencia'  => 'TRANSFERÊNCIA',
+            'pix'            => 'PIX',
+            'dinheiro'       => 'DINHEIRO',
+            'cheque'         => 'CHEQUE',
+            'cartao'         => 'CARTÃO',
             'mapa do remate' => 'MAPA DO REMATE',
         ];
 
         $columns = [
-            'entry_first_parcel_business' => 'entry_first_parcel_business_id',
+            'entry_first_parcel_business'  => 'entry_first_parcel_business_id',
             'entry_first_parcel_comission' => 'entry_first_parcel_comission_id',
             'output_first_parcel_comission' => 'output_first_parcel_comission_id',
         ];
 
+        $isDryRun = (bool) $this->option('dry-run');
+
         // 1. Carrega métodos já cadastrados indexados pela chave normalizada
         $existingByKey = [];
-        foreach (DB::table('payment_methods')->select('id', 'name')->get() as $pm) {
-            $key = $normalize($pm->name);
-            $existingByKey[$key] ??= $pm->id;
+        foreach (\Illuminate\Support\Facades\DB::table('payment_methods')->select('id', 'name')->get() as $pm) {
+            $key = $normalize((string) $pm->name);
+            if ($key !== '') {
+                $existingByKey[$key] ??= (int) $pm->id;
+            }
         }
 
-        // 2. Garante que os nomes canônicos do mapa existam em payment_methods
-        foreach ($map as $rawKey => $displayName) {
+        // 2. Garante que os nomes canônicos existam em payment_methods (sem inserir chaves em inglês)
+        foreach (array_unique(array_values($aliases)) as $displayName) {
             $key = $normalize($displayName);
 
             if (! isset($existingByKey[$key])) {
-                if (! $this->option('dry-run')) {
-                    $id = DB::table('payment_methods')->insertGetId([
-                        'name' => $displayName,
+                if (! $isDryRun) {
+                    $id = \Illuminate\Support\Facades\DB::table('payment_methods')->insertGetId([
+                        'name'       => $displayName,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    $existingByKey[$key] = $id;
+                    $existingByKey[$key] = (int) $id;
                 } else {
-                    $existingByKey[$key] = -1; // placeholder apenas para o dry-run
+                    $existingByKey[$key] = -1;
                 }
 
                 $this->line("Criado payment_method: {$displayName}");
@@ -72,10 +75,10 @@ class MigrateOrderPaymentMethods extends Command
         $unmapped = [];
         $updatedRows = 0;
 
-        DB::table('orders')
-            ->select(array_merge(['id'], array_keys($columns)))
+        \Illuminate\Support\Facades\DB::table('orders')
+            ->select(array_merge(['id'], array_keys($columns), array_values($columns)))
             ->orderBy('id')
-            ->chunkById(500, function ($orders) use ($columns, $map, $normalize, &$existingByKey, &$unmapped, &$updatedRows) {
+            ->chunkById(500, function ($orders) use ($columns, $aliases, $normalize, $isDryRun, &$existingByKey, &$unmapped, &$updatedRows) {
                 foreach ($orders as $order) {
                     $updates = [];
 
@@ -86,20 +89,28 @@ class MigrateOrderPaymentMethods extends Command
                         }
 
                         $rawKey = $normalize((string) $raw);
-                        $targetDisplay = $map[$rawKey] ?? trim((string) $raw);
+                        $targetDisplay = $aliases[$rawKey] ?? trim((string) $raw);
                         $targetKey = $normalize($targetDisplay);
 
-                        if (! isset($existingByKey[$targetKey])) {
-                            $unmapped[$oldCol][$raw] = ($unmapped[$oldCol][$raw] ?? 0) + 1;
+                        $pmId = $existingByKey[$targetKey] ?? null;
+
+                        if ($pmId === null) {
+                            $unmapped[$oldCol][(string) $raw] = ($unmapped[$oldCol][(string) $raw] ?? 0) + 1;
                             continue;
                         }
 
-                        $updates[$newCol] = $existingByKey[$targetKey];
+                        if (! $isDryRun && $pmId > 0 && (int) ($order->{$newCol} ?? 0) !== $pmId) {
+                            $updates[$newCol] = $pmId;
+                        } elseif ($isDryRun && (int) ($order->{$newCol} ?? 0) !== $pmId) {
+                            $updates[$newCol] = $pmId;
+                        }
                     }
 
                     if ($updates !== []) {
-                        if (! $this->option('dry-run')) {
-                            DB::table('orders')->where('id', $order->id)->update($updates);
+                        if (! $isDryRun) {
+                            \Illuminate\Support\Facades\DB::table('orders')
+                                ->where('id', $order->id)
+                                ->update($updates);
                         }
                         $updatedRows++;
                     }
