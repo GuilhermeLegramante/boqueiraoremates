@@ -466,31 +466,34 @@ class OrderForm
                 Checkbox::make('entry_register_copy')
                     ->label('Cópia do Regulamento'),
 
-                Select::make('entry_first_parcel_business')
-                    ->label('Parcela 01 do Negócio')
-                    ->columnSpan(2)
-                    ->options([
-                        'ticket' => 'Boleto',
-                        'deposit' => 'Depósito',
-                        'transfer' => 'Transferência',
-                        'pix' => 'Pix',
-                        'dinheiro' => 'Dinheiro',
-                        'cheque' => 'Cheque',
-                        'cartao' => 'Cartão',
-                    ]),
+                // Select::make('entry_first_parcel_business')
+                //     ->label('Parcela 01 do Negócio')
+                //     ->columnSpan(2)
+                //     ->options([
+                //         'ticket' => 'Boleto',
+                //         'deposit' => 'Depósito',
+                //         'transfer' => 'Transferência',
+                //         'pix' => 'Pix',
+                //         'dinheiro' => 'Dinheiro',
+                //         'cheque' => 'Cheque',
+                //         'cartao' => 'Cartão',
+                //     ]),
 
-                Select::make('entry_first_parcel_comission')
-                    ->label('Parcela 01 da Comissão')
-                    ->columnSpan(2)
-                    ->options([
-                        'ticket' => 'Boleto',
-                        'deposit' => 'Depósito',
-                        'transfer' => 'Transferência',
-                        'pix' => 'Pix',
-                        'dinheiro' => 'Dinheiro',
-                        'cheque' => 'Cheque',
-                        'cartao' => 'Cartão',
-                    ]),
+                // Select::make('entry_first_parcel_comission')
+                //     ->label('Parcela 01 da Comissão')
+                //     ->columnSpan(2)
+                //     ->options([
+                //         'ticket' => 'Boleto',
+                //         'deposit' => 'Depósito',
+                //         'transfer' => 'Transferência',
+                //         'pix' => 'Pix',
+                //         'dinheiro' => 'Dinheiro',
+                //         'cheque' => 'Cheque',
+                //         'cartao' => 'Cartão',
+                //     ]),
+
+                self::paymentMethodSelect('entryFirstParcelBusinessPaymentMethod', 'Parcela 01 do Negócio'),
+                self::paymentMethodSelect('entryFirstParcelCommissionPaymentMethod', 'Parcela 01 da Comissão'),
 
                 DatePicker::make('entry_buyer_sending_documentation_date')
                     ->label('Data de envio da Documentação'),
@@ -536,19 +539,21 @@ class OrderForm
                     ->columnSpan(2)
                     ->label('Data da Parcela 01'),
 
-                Select::make('output_first_parcel_comission')
-                    ->label('Parcela 01 do Negócio')
-                    ->columnSpan(2)
-                    ->options([
-                        'BOLETO' => 'Boleto',
-                        'DEPÓSITO' => 'Depósito',
-                        'TRANSFERÊNCIA' => 'Transferência',
-                        'PIX' => 'Pix',
-                        'DINHEIRO' => 'Dinheiro',
-                        'CHEQUE' => 'Cheque',
-                        'CARTÃO' => 'Cartão',
-                        'MAPA DO REMATE' => 'Mapa do Remate',
-                    ]),
+                // Select::make('output_first_parcel_comission')
+                //     ->label('Parcela 01 do Negócio')
+                //     ->columnSpan(2)
+                //     ->options([
+                //         'BOLETO' => 'Boleto',
+                //         'DEPÓSITO' => 'Depósito',
+                //         'TRANSFERÊNCIA' => 'Transferência',
+                //         'PIX' => 'Pix',
+                //         'DINHEIRO' => 'Dinheiro',
+                //         'CHEQUE' => 'Cheque',
+                //         'CARTÃO' => 'Cartão',
+                //         'MAPA DO REMATE' => 'Mapa do Remate',
+                //     ]),
+                
+                self::paymentMethodSelect('outputFirstParcelCommissionPaymentMethod', 'Parcela 01 do Negócio'),
 
                 DatePicker::make('output_sending_documentation_date')
                     ->columnSpan(3)
@@ -585,5 +590,21 @@ class OrderForm
                     ->rows(8)
                     ->columnSpanFull(),
             ])->columns(6);
+    }
+
+    private static function paymentMethodSelect(string $name, string $label, int $columnSpan = 2): Select
+    {
+        return Select::make($name)
+            ->label($label)
+            ->columnSpan($columnSpan)
+            ->preload()
+            ->searchable()
+            ->relationship(name: $name, titleAttribute: 'name')
+            ->createOptionForm([
+                TextInput::make('name')
+                    ->label('Nome')
+                    ->required()
+                    ->maxLength(255),
+            ]);
     }
 }

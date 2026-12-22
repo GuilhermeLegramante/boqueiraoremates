@@ -236,4 +236,19 @@ class Order extends Model
         // 3. Fallback: contagem de parcelas registradas
         return $this->parcels->count();
     }
+
+    public function entryFirstParcelBusinessPaymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class, 'entry_first_parcel_business_id');
+    }
+
+    public function entryFirstParcelCommissionPaymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class, 'entry_first_parcel_comission_id');
+    }
+
+    public function outputFirstParcelCommissionPaymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class, 'output_first_parcel_comission_id');
+    }
 }
