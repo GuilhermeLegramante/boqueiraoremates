@@ -632,11 +632,14 @@ class OrderForm
             ->preload()
             ->searchable()
             ->relationship(name: $relationship, titleAttribute: 'name')
+            ->getOptionLabelFromRecordUsing(fn($record) => mb_strtoupper((string) $record->name, 'UTF-8'))
             ->createOptionForm([
                 TextInput::make('name')
                     ->label('Nome')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->extraInputAttributes(['style' => 'text-transform: uppercase'])
+                    ->dehydrateStateUsing(fn(?string $state): ?string => $state !== null ? mb_strtoupper(trim($state), 'UTF-8') : null),
             ])
             ->hint(function (?Order $record, Get $get) use ($name, $legacyColumn): ?string {
                 if (filled($get($name)) || ! $record) {
@@ -645,12 +648,12 @@ class OrderForm
 
                 $legacy = self::formatLegacyPaymentMethod($record->{$legacyColumn} ?? null);
 
-                return $legacy ? "Anterior: {$legacy}" : null;
+                return $legacy ? 'Anterior: ' . mb_strtoupper($legacy, 'UTF-8') : null;
             })
             ->placeholder(function (?Order $record) use ($legacyColumn): string {
                 $legacy = self::formatLegacyPaymentMethod($record->{$legacyColumn} ?? null);
 
-                return $legacy ? "Anterior: {$legacy}" : 'Selecione uma opção';
+                return $legacy ? 'Anterior: ' . mb_strtoupper($legacy, 'UTF-8') : 'Selecione uma opção';
             });
     }
 }
