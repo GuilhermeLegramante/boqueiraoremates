@@ -27,51 +27,11 @@
             </td>
             <td class="table-0pky" style="width: 20%;">
                 <strong>Pcla 01 do Negócio:</strong>
-                @if ($order->entry_first_parcel_business == 'ticket')
-                    BOLETO
-                @endif
-                @if ($order->entry_first_parcel_business == 'deposit')
-                    DEPÓSITO
-                @endif
-                @if ($order->entry_first_parcel_business == 'transfer')
-                    TRANSFERÊNCIA
-                @endif
-                @if ($order->entry_first_parcel_business == 'pix')
-                    PIX
-                @endif
-                @if ($order->entry_first_parcel_business == 'dinheiro')
-                    DINHEIRO
-                @endif
-                @if ($order->entry_first_parcel_business == 'cheque')
-                    CHEQUE
-                @endif
-                @if ($order->entry_first_parcel_business == 'cartao')
-                    CARTÃO
-                @endif
+                {{ $order->entry_first_parcel_business_label }}
             </td>
             <td class="table-0pky" style="width: 20%;">
                 <strong>Pcla 01 da Comissão:</strong>
-                @if ($order->entry_first_parcel_comission == 'ticket')
-                    BOLETO
-                @endif
-                @if ($order->entry_first_parcel_comission == 'deposit')
-                    DEPÓSITO
-                @endif
-                @if ($order->entry_first_parcel_comission == 'transfer')
-                    TRANSFERÊNCIA
-                @endif
-                @if ($order->entry_first_parcel_comission == 'pix')
-                    PIX
-                @endif
-                @if ($order->entry_first_parcel_comission == 'dinheiro')
-                    DINHEIRO
-                @endif
-                @if ($order->entry_first_parcel_comission == 'cheque')
-                    CHEQUE
-                @endif
-                @if ($order->entry_first_parcel_comission == 'cartao')
-                    CARTÃO
-                @endif
+                {{ $order->entry_first_parcel_comission_label }}
             </td>
         </tr>
         <tr>

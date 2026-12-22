@@ -251,4 +251,40 @@ class Order extends Model
     {
         return $this->belongsTo(PaymentMethod::class, 'output_first_parcel_comission_id');
     }
+
+    private function formatLegacyPaymentMethod(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        return match (mb_strtolower(trim($value), 'UTF-8')) {
+            'ticket' => 'BOLETO',
+            'deposit' => 'DEPÓSITO',
+            'transfer' => 'TRANSFERÊNCIA',
+            'pix' => 'PIX',
+            'dinheiro' => 'DINHEIRO',
+            'cheque' => 'CHEQUE',
+            'cartao' => 'CARTÃO',
+            default => mb_strtoupper(trim($value), 'UTF-8'),
+        };
+    }
+
+    public function getEntryFirstParcelBusinessLabelAttribute(): ?string
+    {
+        return $this->entryFirstParcelBusinessPaymentMethod?->name
+            ?? $this->formatLegacyPaymentMethod($this->entry_first_parcel_business);
+    }
+
+    public function getEntryFirstParcelComissionLabelAttribute(): ?string
+    {
+        return $this->entryFirstParcelCommissionPaymentMethod?->name
+            ?? $this->formatLegacyPaymentMethod($this->entry_first_parcel_comission);
+    }
+
+    public function getOutputFirstParcelComissionLabelAttribute(): ?string
+    {
+        return $this->outputFirstParcelCommissionPaymentMethod?->name
+            ?? $this->formatLegacyPaymentMethod($this->output_first_parcel_comission);
+    }
 }

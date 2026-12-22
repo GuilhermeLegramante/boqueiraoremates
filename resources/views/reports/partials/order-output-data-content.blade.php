@@ -32,9 +32,7 @@
             </td>
             <td class="table-0pky" style="width: 20%;">
                 <strong>Pcla 01 do Negócio:</strong>
-                @if (isset($order->output_first_parcel_comission))
-                    {{ $order->output_first_parcel_comission }}
-                @endif
+                {{ $order->output_first_parcel_comission_label }}
             </td>
         </tr>
         <tr>
