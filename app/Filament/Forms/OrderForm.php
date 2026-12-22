@@ -492,8 +492,8 @@ class OrderForm
                 //         'cartao' => 'Cartão',
                 //     ]),
 
-                self::paymentMethodSelect('entryFirstParcelBusinessPaymentMethod', 'Parcela 01 do Negócio'),
-                self::paymentMethodSelect('entryFirstParcelCommissionPaymentMethod', 'Parcela 01 da Comissão'),
+                self::paymentMethodSelect('entry_first_parcel_business_id', 'entryFirstParcelBusinessPaymentMethod', 'entry_first_parcel_business', 'Parcela 01 do Negócio'),
+                self::paymentMethodSelect('entry_first_parcel_comission_id', 'entryFirstParcelCommissionPaymentMethod', 'entry_first_parcel_comission', 'Parcela 01 da Comissão'),
 
                 DatePicker::make('entry_buyer_sending_documentation_date')
                     ->label('Data de envio da Documentação'),
@@ -552,8 +552,8 @@ class OrderForm
                 //         'CARTÃO' => 'Cartão',
                 //         'MAPA DO REMATE' => 'Mapa do Remate',
                 //     ]),
-                
-                self::paymentMethodSelect('outputFirstParcelCommissionPaymentMethod', 'Parcela 01 do Negócio'),
+
+                self::paymentMethodSelect('output_first_parcel_comission_id', 'outputFirstParcelCommissionPaymentMethod', 'output_first_parcel_comission', 'Parcela 01 do Negócio'),
 
                 DatePicker::make('output_sending_documentation_date')
                     ->columnSpan(3)
@@ -592,19 +592,65 @@ class OrderForm
             ])->columns(6);
     }
 
-    private static function paymentMethodSelect(string $name, string $label, int $columnSpan = 2): Select
+    private static function formatLegacyPaymentMethod(?string $value): ?string
     {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        $map = [
+            'ticket' => 'Boleto',
+            'deposit' => 'Depósito',
+            'transfer' => 'Transferência',
+            'pix' => 'Pix',
+            'dinheiro' => 'Dinheiro',
+            'cheque' => 'Cheque',
+            'cartao' => 'Cartão',
+            'BOLETO' => 'Boleto',
+            'DEPÓSITO' => 'Depósito',
+            'TRANSFERÊNCIA' => 'Transferência',
+            'PIX' => 'Pix',
+            'DINHEIRO' => 'Dinheiro',
+            'CHEQUE' => 'Cheque',
+            'CARTÃO' => 'Cartão',
+            'MAPA DO REMATE' => 'Mapa do Remate',
+        ];
+
+        return $map[trim($value)] ?? $value;
+    }
+
+    private static function paymentMethodSelect(
+        string $name,
+        string $relationship,
+        string $legacyColumn,
+        string $label,
+        int $columnSpan = 2,
+    ): Select {
         return Select::make($name)
             ->label($label)
             ->columnSpan($columnSpan)
             ->preload()
             ->searchable()
-            ->relationship(name: $name, titleAttribute: 'name')
+            ->relationship(name: $relationship, titleAttribute: 'name')
             ->createOptionForm([
                 TextInput::make('name')
                     ->label('Nome')
                     ->required()
                     ->maxLength(255),
-            ]);
+            ])
+            ->hint(function (?Order $record, Get $get) use ($name, $legacyColumn): ?string {
+                if (filled($get($name)) || ! $record) {
+                    return null;
+                }
+
+                $legacy = self::formatLegacyPaymentMethod($record->{$legacyColumn} ?? null);
+
+                return $legacy ? "Anterior: {$legacy}" : null;
+            })
+            ->placeholder(function (?Order $record) use ($legacyColumn): string {
+                $legacy = self::formatLegacyPaymentMethod($record->{$legacyColumn} ?? null);
+
+                return $legacy ? "Anterior: {$legacy}" : 'Selecione uma opção';
+            });
     }
 }
