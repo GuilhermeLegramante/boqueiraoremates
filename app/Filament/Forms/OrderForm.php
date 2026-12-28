@@ -461,7 +461,7 @@ class OrderForm
                     ->label('Contrato Dispensado')
                     ->helperText('Mantém o vínculo/snapshot interno, mas trata a Fatura de Venda/OS como "contrato dispensado" e oculta 1ª e 2ª via.')
                     ->inline(false)
-                    ->columnSpan(6),
+                    ->columnSpanFull(),
 
                 Checkbox::make('entry_contracts')
                     ->label('Contratos'),
@@ -471,7 +471,7 @@ class OrderForm
 
                 Checkbox::make('entry_comission_promissory')
                     ->label('NP da Comissão'),
-                    
+
                 Checkbox::make('entry_register_copy')
                     ->label('Cópia do Regulamento'),
 
