@@ -457,12 +457,21 @@ class OrderForm
     {
         return Fieldset::make('Documentação - envio para assinaturas (Comprador/Vendedor/Testemunhas)')
             ->schema([
+                Toggle::make('without_contract')
+                    ->label('Contrato Dispensado')
+                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a Fatura de Venda/OS como "contrato dispensado" e oculta 1ª e 2ª via.')
+                    ->inline(false)
+                    ->columnSpan(6),
+
                 Checkbox::make('entry_contracts')
                     ->label('Contratos'),
+
                 Checkbox::make('entry_promissory')
                     ->label('NP'),
+
                 Checkbox::make('entry_comission_promissory')
                     ->label('NP da Comissão'),
+                    
                 Checkbox::make('entry_register_copy')
                     ->label('Cópia do Regulamento'),
 
@@ -577,12 +586,6 @@ class OrderForm
                 Textarea::make('output_documentation_note')
                     ->columnSpanFull()
                     ->label('Observação'),
-
-                Toggle::make('without_contract')
-                    ->label('Contrato Dispensado')
-                    ->helperText('Mantém o vínculo/snapshot interno, mas trata a Fatura de Venda/OS como "contrato dispensado" e oculta 1ª e 2ª via.')
-                    ->inline(false)
-                    ->columnSpan(6),
 
                 Textarea::make('contract_note')
                     ->label('Observação p/ Contrato')
