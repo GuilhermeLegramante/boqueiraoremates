@@ -17,13 +17,28 @@
     <tbody>
         <tr>
             <td style="width: 10%;" class="table-0pky">
-                <strong>Contratos:</strong> {{ $order->entry_contracts ? 'OK' : ' ' }}
+                <strong>Contratos:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->entry_contracts ? 'OK' : ' ' }}
+                @endif
             </td>
             <td style="width: 10%;" class="table-0pky">
-                <strong>NP:</strong> {{ $order->entry_promissory ? 'OK' : ' ' }}
+                <strong>NP:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->entry_promissory ? 'OK' : ' ' }}
+                @endif
             </td>
             <td style="width: 15%;" class="table-0pky">
-                <strong>Cópia do Reg.:</strong> {{ $order->entry_register_copy ? 'OK' : ' ' }}
+                <strong>Cópia do Reg.:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->entry_register_copy ? 'OK' : ' ' }}
+                @endif
             </td>
             <td class="table-0pky" style="width: 20%;">
                 <strong>Pcla 01 do Negócio:</strong>

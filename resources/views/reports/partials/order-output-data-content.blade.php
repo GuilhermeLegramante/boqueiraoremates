@@ -25,10 +25,20 @@
                 @endif
             </td>
             <td style="width: 10%;" class="table-0pky">
-                <strong>NP:</strong> {{ $order->output_promissory ? 'OK' : ' ' }}
+                <strong>NP:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->output_promissory ? 'OK' : ' ' }}
+                @endif
             </td>
             <td style="width: 15%;" class="table-0pky">
-                <strong>Cópia do Reg.:</strong> {{ $order->output_register_copy ? 'OK' : ' ' }}
+                <strong>Cópia do Reg.:</strong>
+                @if ($order->without_contract)
+                    DISPENSADO
+                @else
+                    {{ $order->output_register_copy ? 'OK' : ' ' }}
+                @endif
             </td>
             <td class="table-0pky" style="width: 20%;">
                 <strong>Pcla 01 do Negócio:</strong>

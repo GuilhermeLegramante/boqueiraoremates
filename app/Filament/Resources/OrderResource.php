@@ -226,7 +226,14 @@ class OrderResource extends Resource
                                 $data['created_until'],
                                 fn(Builder $query, $date): Builder => $query->whereDate('base_date', '<=', $date),
                             );
-                    })
+                    }),
+                SelectFilter::make('without_contract')
+                    ->label('Dispensadas de Contrato')
+                    ->options([
+                        1 => 'Sim',
+                        0 => 'Não',
+                    ]),
+
             ])
             ->deferFilters()
             ->filtersApplyAction(
